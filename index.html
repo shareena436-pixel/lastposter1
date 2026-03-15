@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Scholarship Poster Generator</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css"/>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eef2f7;
+display:flex;
+justify-content:center;
+flex-direction:column;
+align-items:center;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.2);
+text-align:center;
+max-width:400px;
+width:100%;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:6px 0;
+border-radius:30px;
+border:1px solid #ccc;
+}
+
+button{
+padding:12px;
+width:100%;
+border:none;
+border-radius:30px;
+margin-top:8px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.crop{background:#ff9800;color:white;}
+.create{background:#7b2ff7;color:white;}
+.download{background:#2c3e50;color:white;}
+
+#preview{
+max-width:100%;
+margin-top:10px;
+}
+
+canvas{
+margin-top:20px;
+max-width:100%;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🏆 Scholarship Poster Generator</h2>
+
+<input type="text" id="name" placeholder="Student Name">
+
+<input type="text" id="school" placeholder="School Name">
+
+<select id="exam">
+<option value="">Select Exam</option>
+<option>LSS Winner</option>
+<option>USS Winner</option>
+<option>NMMS Winner</option>
+</select>
+
+<input type="file" id="photo" accept="image/*">
+
+<img id="preview">
+
+<button class="crop" onclick="cropImage()">Crop Photo</button>
+
+<button class="create" onclick="generatePoster()">Create Poster</button>
+
+<a id="downloadLink" style="display:none">
+<button class="download">Download Poster</button>
+</a>
+
+</div>
+
+<canvas id="canvas" width="1080" height="1920"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+
+let cropper;
+let croppedImage;
+
+const preview=document.getElementById("preview");
+
+document.getElementById("photo").addEventListener("change",function(e){
+
+const file=e.target.files[0];
+
+const reader=new FileReader();
+
+reader.onload=function(event){
+
+preview.src=event.target.result;
+
+if(cropper){
+cropper.destroy();
+}
+
+cropper=new Cropper(preview,{
+aspectRatio:1,
+viewMode:1,
+
+zoomable:false,
+scalable:false,
+zoomOnWheel:false,
+zoomOnTouch:false
+
+});
+
+}
+
+reader.readAsDataURL(file);
+
+});
+
+function cropImage(){
+
+if(!cropper){
+alert("Upload photo first");
+return;
+}
+
+const canvas=cropper.getCroppedCanvas({
+width:400,
+height:400
+});
+
+croppedImage=canvas.toDataURL();
+
+cropper.destroy();
+preview.style.display="none";
+
+generatePoster();
+
+}
+
+function generatePoster(){
+
+const name=document.getElementById("name").value;
+const school=document.getElementById("school").value;
+const exam=document.getElementById("exam").value;
+
+if(name==""||school==""||exam==""){
+alert("Please fill all fields");
+return;
+}
+
+if(!croppedImage){
+alert("Upload and crop photo first");
+return;
+}
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+const bg=new Image();
+bg.src="poster.png";
+
+bg.onload=function(){
+
+ctx.clearRect(0,0,1080,1920);
+
+ctx.drawImage(bg,0,0,1080,1920);
+
+ctx.textAlign="center";
+
+ctx.fillStyle="#7a0080";
+
+ctx.font="bold 60px Arial";
+ctx.fillText(name,540,1500);
+
+ctx.font="40px Arial";
+ctx.fillText(school,540,1600);
+
+ctx.fillText(exam,540,1680);
+
+const img=new Image();
+img.src=croppedImage;
+
+img.onload=function(){
+
+ctx.save();
+
+ctx.beginPath();
+ctx.arc(540,750,200,0,Math.PI*2);
+ctx.clip();
+
+ctx.drawImage(img,340,550,400,400);
+
+ctx.restore();
+
+prepareDownload();
+
+}
+
+}
+
+}
+
+function prepareDownload(){
+
+const canvas=document.getElementById("canvas");
+
+const link=document.getElementById("downloadLink");
+
+link.href=canvas.toDataURL("image/png");
+
+link.download="scholarship-poster.png";
+
+link.style.display="block";
+
+}
+
+</script>
+
+</body>
+</html>
